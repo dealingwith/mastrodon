@@ -2,40 +2,67 @@ import type { MastodonPost } from "../types/mastodon";
 import { findImageFile } from "./imageUtils";
 
 export function filterOutRepliesToOthers(posts: MastodonPost[]): MastodonPost[] {
-  const currentUserUrl = posts.length > 0 ? posts[0].account?.url : null;
+  const postMap = new Map(posts.map((post) => [post.id, post]));
 
   return posts.filter((post) => {
-    const inReplyTo = (post as any).inReplyTo;
-    const cc = (post as any).cc;
-
-    if (!inReplyTo) {
-      return true;
+    if (!post.inReplyTo) {
+      return !isMentionToOtherUser(post);
     }
 
-    const hasOtherUsersInCC =
-      cc &&
-      Array.isArray(cc) &&
-      cc.some((ccItem: string) => {
-        if (
-          ccItem === "https://www.w3.org/ns/activitystreams#Public" ||
-          !ccItem.includes("/users/")
-        ) {
-          return false;
-        }
+    return isReplyInSelfThread(post, postMap);
+  });
+}
 
-        if (currentUserUrl && ccItem === currentUserUrl) {
-          return false;
-        }
-
-        return true;
-      });
-
-    if (inReplyTo && hasOtherUsersInCC) {
+function isMentionToOtherUser(post: MastodonPost): boolean {
+  const hasOtherUserInCc = post.cc?.some((ccItem) => {
+    if (
+      ccItem === "https://www.w3.org/ns/activitystreams#Public" ||
+      !ccItem.includes("/users/")
+    ) {
       return false;
     }
 
-    return true;
+    return ccItem !== post.account.url;
   });
+
+  if (!hasOtherUserInCc) {
+    return false;
+  }
+
+  const textContent = post.content.replace(/<[^>]+>/g, " ").trim();
+  return textContent.startsWith("@");
+}
+
+function isReplyInSelfThread(
+  post: MastodonPost,
+  postMap: Map<string, MastodonPost>,
+): boolean {
+  const visited = new Set<string>();
+  let current = post;
+
+  while (current.inReplyTo) {
+    const parentId = extractStatusId(current.inReplyTo);
+
+    if (visited.has(parentId)) {
+      return false;
+    }
+
+    visited.add(parentId);
+    const parentPost = postMap.get(parentId);
+
+    if (!parentPost || parentPost.account.url !== post.account.url) {
+      return false;
+    }
+
+    current = parentPost;
+  }
+
+  return true;
+}
+
+function extractStatusId(statusUrl: string): string {
+  const match = statusUrl.match(/\/statuses\/(\d+)$/);
+  return match ? match[1] : statusUrl;
 }
 
 export async function loadMastodonArchive(): Promise<MastodonPost[]> {

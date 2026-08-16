@@ -6,6 +6,8 @@ export interface MastodonPost {
   visibility: string;
   sensitive: boolean;
   spoiler_text?: string;
+  inReplyTo?: string;
+  cc?: string[];
   media_attachments?: MediaAttachment[];
   account: Account;
   replies_count: number;

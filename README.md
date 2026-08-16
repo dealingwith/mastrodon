@@ -201,3 +201,71 @@ Link previews can be automatically generated for external URLs in posts. To try 
 It also tries to cleans up escaped characters in titles (`&amp;`, `&#39;`, `&nbsp;`, etc.)
 
 However, because generating link previews _significantly_ increases build time, they are disabled by default. You can enable them by setting `enableLinkPreviews: true` in `src/config.ts`.
+
+## Updating Packages
+
+Check which packages have updates available:
+
+```bash
+npm outdated
+```
+
+```bash
+bun outdated
+```
+
+Update packages within the version ranges already allowed by `package.json`:
+
+```bash
+npm update
+```
+
+```bash
+bun update
+```
+
+To move packages to newer major versions, update the versions in `package.json`, then reinstall dependencies:
+
+```bash
+npm install
+```
+
+```bash
+bun install
+```
+
+After updating, verify the site still builds:
+
+```bash
+npm run build
+npm run test:build
+```
+
+```bash
+bun run build
+bun run test:build
+```
+
+### Updating npm and Bun
+
+Check your installed versions:
+
+```bash
+npm --version
+```
+
+```bash
+bun --version
+```
+
+Update npm itself:
+
+```bash
+npm install -g npm@latest
+```
+
+Update Bun itself:
+
+```bash
+bun upgrade
+```
