@@ -25,7 +25,6 @@ export interface Account {
 }
 
 export interface MediaAttachment {
-  id: string;
   type: 'image' | 'video' | 'audio' | 'unknown';
   url: string;
   preview_url: string;

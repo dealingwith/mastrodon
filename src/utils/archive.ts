@@ -98,19 +98,20 @@ export async function loadMastodonArchive(): Promise<MastodonPost[]> {
             inReplyTo: obj.inReplyTo,
             cc: item.cc,
             media_attachments:
-              obj.attachment?.map((att: any) => ({
-                id: att.id || Math.random().toString(),
-                type: att.mediaType?.includes("image")
-                  ? "image"
-                  : att.mediaType?.includes("video")
-                    ? "video"
-                    : att.mediaType?.includes("audio")
-                      ? "audio"
-                      : "unknown",
-                url: att.url || att.href,
-                preview_url: att.url || att.href,
-                description: att.name || att.summary,
-              })) || [],
+              obj.attachment
+                ?.filter((att: any) => att.type !== "Link")
+                .map((att: any) => ({
+                  type: att.mediaType?.includes("image")
+                    ? "image"
+                    : att.mediaType?.includes("video")
+                      ? "video"
+                      : att.mediaType?.includes("audio")
+                        ? "audio"
+                        : "unknown",
+                  url: att.url || att.href,
+                  preview_url: att.url || att.href,
+                  description: att.name || att.summary,
+                })) || [],
             account: {
               id: obj.attributedTo || "unknown",
               username: obj.attributedTo?.split("/").pop() || "user",
